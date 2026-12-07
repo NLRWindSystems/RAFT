@@ -512,6 +512,7 @@ class RAFT_OMDAO(om.ExplicitComponent):
         # potFirstOrder needs to be 1 to read pre-existing WAMIT-like file
         if design['platform']['potModMaster'] == 3:
             design['platform']['potFirstOrder'] = 1
+            design['platform']['potSecOrder'] = modeling_opt['potSecOrder'] #(v)
             design['platform']['hydroPath'] = modeling_opt['BEM_dir']
         design['platform']['dlsMax'] = float(modeling_opt['dls_max'])
         design['platform']["intersectMesh"] = intersectMesh
