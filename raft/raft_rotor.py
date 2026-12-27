@@ -16,9 +16,9 @@ from scipy.special     import modstruve, iv
 from raft.helpers import rotationMatrix, getFromDict, rotateMatrix3, rotateMatrix6, RotFrm2Vect, transformForce, translateMatrix6to6DOF
 
 try:
-    from ccblade.ccblade import CCBlade, CCAirfoil
-except:
-    from wisdem.ccblade.ccblade import CCBlade, CCAirfoil
+    from wisdem.ccblade.ccblade import CCBlade, CCAirfoil  # CCBlade 2 with the interface of CCBlade 1
+except ImportError:
+    from ccblade.ccblade import CCBlade, CCAirfoil  # CCBlade 1
 
 
 import pickle
