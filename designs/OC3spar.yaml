@@ -9,7 +9,7 @@ settings:                   # global Settings
     nIter        :  10      # sets how many iterations to perform in Model.solveDynamics()
     
 site:
-    water_depth : 200        # [m]      uniform water depth
+    water_depth : 320        # [m]      uniform water depth
     rho_water   : 1025.0     # [kg/m^3] water density
     rho_air     : 1.225      # [kg/m^3] air density
     mu_air      : 1.81e-05   #          air dynamic viscosity
