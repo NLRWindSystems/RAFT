@@ -957,13 +957,13 @@ class Member:
                     xWP -= rRP[0]  # x coordinate of waterplane relative to RP [m]
                     yWP -= rRP[1] 
                     Cmat[2,2] += -dFz_dz
-                    Cmat[2,3] += rho*g*(      -AWP*yWP    )
-                    Cmat[2,4] += rho*g*(       AWP*xWP    )
-                    Cmat[3,2] += rho*g*(      -AWP*yWP    )
+                    Cmat[2,3] += rho*g*(       AWP*yWP    )
+                    Cmat[2,4] += rho*g*(      -AWP*xWP    )
+                    Cmat[3,2] += rho*g*(       AWP*yWP    )
                     Cmat[3,3] += rho*g*(IxWP + AWP*yWP**2 )
-                    Cmat[3,4] += rho*g*(       AWP*xWP*yWP)
-                    Cmat[4,2] += rho*g*(       AWP*xWP    )
-                    Cmat[4,3] += rho*g*(       AWP*xWP*yWP)
+                    Cmat[3,4] += rho*g*(      -AWP*xWP*yWP)
+                    Cmat[4,2] += rho*g*(      -AWP*xWP    )
+                    Cmat[4,3] += rho*g*(      -AWP*xWP*yWP)
                     Cmat[4,4] += rho*g*(IyWP + AWP*xWP**2 )
 
                     r_rel = r_center - rRP  # center of volume relative to RP [m]
@@ -1136,13 +1136,13 @@ class Member:
 
                             xWP, yWP = rWP[0] - rRP[0], rWP[1] - rRP[1]
                             Cmat[inode*node.nDOF+2, inode*node.nDOF+2] += rho*g*AWP/cosPhi
-                            Cmat[inode*node.nDOF+2, inode*node.nDOF+3] += rho*g*(      -AWP*yWP    )
-                            Cmat[inode*node.nDOF+2, inode*node.nDOF+4] += rho*g*(       AWP*xWP    )
-                            Cmat[inode*node.nDOF+3, inode*node.nDOF+2] += rho*g*(      -AWP*yWP    )
+                            Cmat[inode*node.nDOF+2, inode*node.nDOF+3] += rho*g*(       AWP*yWP    )
+                            Cmat[inode*node.nDOF+2, inode*node.nDOF+4] += rho*g*(      -AWP*xWP    )
+                            Cmat[inode*node.nDOF+3, inode*node.nDOF+2] += rho*g*(       AWP*yWP    )
                             Cmat[inode*node.nDOF+3, inode*node.nDOF+3] += rho*g*(IxWP + AWP*yWP**2 )
-                            Cmat[inode*node.nDOF+3, inode*node.nDOF+4] += rho*g*(       AWP*xWP*yWP)
-                            Cmat[inode*node.nDOF+4, inode*node.nDOF+2] += rho*g*(       AWP*xWP    )
-                            Cmat[inode*node.nDOF+4, inode*node.nDOF+3] += rho*g*(       AWP*xWP*yWP)
+                            Cmat[inode*node.nDOF+3, inode*node.nDOF+4] += rho*g*(      -AWP*xWP*yWP)
+                            Cmat[inode*node.nDOF+4, inode*node.nDOF+2] += rho*g*(      -AWP*xWP    )
+                            Cmat[inode*node.nDOF+4, inode*node.nDOF+3] += rho*g*(      -AWP*xWP*yWP)
                             Cmat[inode*node.nDOF+4, inode*node.nDOF+4] += rho*g*(IyWP + AWP*xWP**2 )    
                 
         if V_UW > 0:
