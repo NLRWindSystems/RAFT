@@ -160,6 +160,24 @@ def test_solveEigen_loaded(index_and_model):
     solveEigen(index_and_model, 'loaded')
 
 
+#===== platform motions in the outputs of a flexible model
+def test_platformMotions_node():
+    '''The motions of the platform are those of the node chosen for them, also if it is not the first one'''
+    model = create_model(list_files[7])
+    case = dict(cases4solveEigen['loaded'], wind_speed=0, current_speed=0)
+    model.solveStatics(case)
+    model.solveDynamics(case)
+    fowt = model.fowtList[0]
+    fowt.rigidBodyNode = fowt.nodeList[3]
+    results = {}
+    fowt.saveTurbineOutputs(results, case)
+    motion = fowt.Xi_fullDOF[:, 3*6:4*6, :]
+    expected = motion[:, 0, :] - motion[:, 4, :]*fowt.nodeList[3].r0[2] + motion[:, 5, :]*fowt.nodeList[3].r0[1]
+    assert np.max(np.abs(expected)) > 0
+    assert_allclose(results['surge_RA'], expected, rtol=1e-8, atol=1e-10)
+
+
+
 #===== model.analyzeCases for multiple environmental conditions specified in the yaml file
 def test_analyzeCases(index_and_model, plotPSDs=False, flagSaveValues=False):
     '''Solve cases listed in the yaml file

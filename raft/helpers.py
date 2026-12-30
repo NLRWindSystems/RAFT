@@ -843,6 +843,10 @@ def getFromDict(dict, key, shape=0, dtype=float, default=None, index=None):
         The default value to fill in if the item isn't in the dictionary. 
         Otherwise will raise error if the key doesn't exist. It may be a list
         (to be tiled shape times if shape > 1) but may not be a numpy array.
+    index : int, optional
+        Direction (0 or 1) for values that can differ between the two transverse directions. The input can then be a scalar,
+        two values (one per direction), a list of length shape (one per station, the same in both directions), or a list of
+        pairs (one pair per station). If shape is 2, a list of two values is read as one per direction.
     '''
     # in future could support nested keys   if type(key)==list: ...
 
@@ -862,17 +866,19 @@ def getFromDict(dict, key, shape=0, dtype=float, default=None, index=None):
             if np.isscalar(val):                             # if a scalar value is provided and we need to produce an array (of any shape)
                 return np.tile(dtype(val), shape)
 
+            elif index is not None and np.shape(val) == (2,):  # one value per direction, used for all stations
+                if index not in range(2):
+                    raise ValueError(f"Value for index '{index}' is not within the size of {val} (len=2)")
+                return np.tile(dtype(val[index]), shape)
+
             elif np.isscalar(shape):                         # if expecting a 1D array (or if wanting the result to have the same length as the input)
                 if len(val) == shape:                        # throw an error if the input is not the same length as the shape, meaning the user is missing data
                     if index == None:
                         return np.array([dtype(v) for v in val])    # if no index is provided, do normally and return the array input
                     else:
                         keyshape = np.array(val).shape              # otherwise, use the index to create the output arrays desired
-                        if len(keyshape) == 1:                      # if the input is 1D, shape=n, and index!=None, then tile the indexed value of length shape
-                            if index in range(keyshape[0]):
-                                return np.tile(val[index], shape)
-                            else:
-                                raise ValueError(f"Value for index '{index}' is not within the size of {val} (len={keyshape[0]})")
+                        if len(keyshape) == 1:                      # if the input is 1D, there is one value per station, the same in both directions
+                            return np.array([dtype(v) for v in val])
                         else:                                               # if the input is 2D, len(val)=shape, and index!=None
                             if index in range(keyshape[1]):
                                 return np.array([v[index] for v in val])    # then pull the indexed value out of each row of 2D input

@@ -1856,7 +1856,7 @@ class FOWT():
         for i,mem in enumerate(memberList):
             iFirst =  mem.nodeList[ 0].id      * mem.nodeList[0].nDOF
             iLast  = (mem.nodeList[-1].id + 1) * mem.nodeList[-1].nDOF
-            self.F_hydro_iner_fullDOF[:, iFirst:iLast, :] += mem.calcHydroExcitation(self.zeta, self.beta, self.w, self.depth, k=self.k)
+            self.F_hydro_iner_fullDOF[:, iFirst:iLast, :] += mem.calcHydroExcitation(self.zeta, self.beta, self.w, self.depth, k=self.k, rho=self.rho_water, g=self.g)
         
         # ----- inertial excitation on rotor(s) -----
         
@@ -1867,22 +1867,22 @@ class FOWT():
                 iLast  = (rot.nodeList[-1].id + 1) * rot.nodeList[0].nDOF # Assuming all nodes have the same dofs, namely 6
 
                 # get wave kinematics spectra given a certain wave spectrum and location
-                # for each wave direction, calculate the hub wave kinematics
-                for ih in range(self.nWaves):
-                    rot.u[ih,:,:], rot.ud[ih,:,:], rot.pDyn[ih,:] = getWaveKin(self.zeta[ih,:], self.beta[ih], 
-                                                                    self.w, self.k, self.depth, rot.r3, self.nw)
-                # Note: the above wave kinematics account for phasing due to the FOWT's mean offset position in the array
-                
                 # Rotate rotor inertial excitation matrix to align with global
                 I_hydro = rotateMatrix6(rot.I_hydro, rot.R_q)  
                 # Note: Only first 3 columns of I_hydro currently have meaning <<<
 
-                # compute force across frequency range
-                for i in range(self.nw):
-                    f3 = np.matmul( I_hydro[:3,:3], rot.ud[ih,:,i] )  # Forces due to acceleration
-                    f6 = translateForce3to6DOF(f3, rot.r3 - self.r6[:3])  # Translate to about PRP (induces some moments)
-                    f6[3:] += np.matmul( I_hydro[3:,:3], rot.ud[ih,:,i] )  # Add moments due to acceleration
-                    self.F_hydro_iner_fullDOF[ih, iFirst:iLast, i] += f6  # add to the full DOF matrix
+                # for each wave direction, calculate the hub wave kinematics and the resulting force
+                for ih in range(self.nWaves):
+                    rot.u[ih,:,:], rot.ud[ih,:,:], rot.pDyn[ih,:] = getWaveKin(self.zeta[ih,:], self.beta[ih], 
+                                                                    self.w, self.k, self.depth, rot.r3, self.nw)
+                    # Note: the above wave kinematics account for phasing due to the FOWT's mean offset position in the array
+                
+                    # compute force across frequency range
+                    for iw in range(self.nw):
+                        f3 = np.matmul( I_hydro[:3,:3], rot.ud[ih,:,iw] )  # Forces due to acceleration
+                        f6 = translateForce3to6DOF(f3, rot.r3 - self.r6[:3])  # Translate to about PRP (induces some moments)
+                        f6[3:] += np.matmul( I_hydro[3:,:3], rot.ud[ih,:,iw] )  # Add moments due to acceleration
+                        self.F_hydro_iner_fullDOF[ih, iFirst:iLast, iw] += f6  # add to the full DOF matrix
 
         # transform to the reduced set of dofs
         for ih in range(self.nWaves):
@@ -2301,7 +2301,7 @@ class FOWT():
         # Get motions of the PRP based on the motions of the rigidBodyNode
         Xi0_PRP = self.r6 - np.array([self.x_ref, self.y_ref,0,0,0,0])  # FOWT's mean offset vector [m, rad]
         
-        Xi_rigidBodyNode  = self.Xi_fullDOF[:, self.rigidBodyNode.id:self.rigidBodyNode.id+6, :]        
+        Xi_rigidBodyNode  = self.Xi_fullDOF[:, self.rigidBodyNode.id*6:(self.rigidBodyNode.id+1)*6, :]        
         Xi_PRP  = np.zeros_like(Xi_rigidBodyNode)
         for ih in range(Xi_PRP.shape[0]):
             for iw in range(Xi_PRP.shape[2]):
