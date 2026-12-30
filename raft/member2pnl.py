@@ -577,6 +577,7 @@ def meshRectangularMember(stations, widths, heights, rA, rB, dz_max=0, dw_max=0,
             new_widths.append(w1 + (w2 - w1) * (z_divisions[j] - z1) / dz)
             new_heights.append(h1 + (h2 - h1) * (z_divisions[j] - z1) / dz)
 
+    # The corners of each panel are counterclockwise when seen from outside, as for circular members.
     # Generate panels for all divisions
     for i in range(len(new_stations) - 1):
         w1, w2 = new_widths[i], new_widths[i + 1]
@@ -592,40 +593,38 @@ def meshRectangularMember(stations, widths, heights, rA, rB, dz_max=0, dw_max=0,
         y_divisions_h2 = np.linspace(-h2 / 2, h2 / 2, nh + 1)
 
         for iw in range(nw):
-            for ih in range(nh):
-                # Panel 1: Front face
-                X = [x_divisions_w1[iw], x_divisions_w1[iw + 1], x_divisions_w2[iw + 1], x_divisions_w2[iw]]
-                Y = [-h1 / 2, -h1 / 2, -h2 / 2, -h2 / 2]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
+            # Panel 1: Front face
+            X = [x_divisions_w1[iw], x_divisions_w1[iw + 1], x_divisions_w2[iw + 1], x_divisions_w2[iw]]
+            Y = [-h1 / 2, -h1 / 2, -h2 / 2, -h2 / 2]
+            Z = [z1, z1, z2, z2]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
 
-                # Panel 2: Back face
-                X = [x_divisions_w1[iw], x_divisions_w1[iw + 1], x_divisions_w2[iw + 1], x_divisions_w2[iw]]
-                Y = [h1 / 2, h1 / 2, h2 / 2, h2 / 2]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
+            # Panel 2: Back face
+            X = [x_divisions_w2[iw], x_divisions_w2[iw + 1], x_divisions_w1[iw + 1], x_divisions_w1[iw]]
+            Y = [h2 / 2, h2 / 2, h1 / 2, h1 / 2]
+            Z = [z2, z2, z1, z1]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
 
-        for iw in range(nw):
-            for ih in range(nh):
-                # Panel 3: Left face
-                X = [-w1 / 2, -w1 / 2, -w2 / 2, -w2 / 2]
-                Y = [y_divisions_h1[ih], y_divisions_h1[ih + 1], y_divisions_h2[ih + 1], y_divisions_h2[ih]]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
+        for ih in range(nh):
+            # Panel 3: Left face
+            X = [-w2 / 2, -w2 / 2, -w1 / 2, -w1 / 2]
+            Y = [y_divisions_h2[ih], y_divisions_h2[ih + 1], y_divisions_h1[ih + 1], y_divisions_h1[ih]]
+            Z = [z2, z2, z1, z1]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
 
-                # Panel 4: Right face
-                X = [w1 / 2, w1 / 2, w2 / 2, w2 / 2]
-                Y = [y_divisions_h1[ih], y_divisions_h1[ih + 1], y_divisions_h2[ih + 1], y_divisions_h2[ih]]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
+            # Panel 4: Right face
+            X = [w1 / 2, w1 / 2, w2 / 2, w2 / 2]
+            Y = [y_divisions_h1[ih], y_divisions_h1[ih + 1], y_divisions_h2[ih + 1], y_divisions_h2[ih]]
+            Z = [z1, z1, z2, z2]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            makePanel(nodes[0], nodes[1], nodes[2], savedNodes, savedPanels)
 
     # Mesh the end faces
     wA = new_widths[0]
@@ -644,7 +643,7 @@ def meshRectangularMember(stations, widths, heights, rA, rB, dz_max=0, dw_max=0,
     for iw in range(nwA):
         for ih in range(nhA):
             X = [x_divisions_wA[iw], x_divisions_wA[iw + 1], x_divisions_wA[iw + 1], x_divisions_wA[iw]]
-            Y = [y_divisions_hA[ih], y_divisions_hA[ih], y_divisions_hA[ih + 1], y_divisions_hA[ih + 1]]
+            Y = [y_divisions_hA[ih + 1], y_divisions_hA[ih + 1], y_divisions_hA[ih], y_divisions_hA[ih]]
             Z = [zA, zA, zA, zA]
             nodes0 = np.array([X, Y, Z])
             nodes = np.matmul(R, nodes0) + rA[:, None]
@@ -736,6 +735,7 @@ def meshRectangularMemberForGDF(stations, widths, heights, rA, rB, dz_max=0, dw_
             new_widths.append(w1 + (w2 - w1) * (z_divisions[j] - z1) / dz)
             new_heights.append(h1 + (h2 - h1) * (z_divisions[j] - z1) / dz)
 
+    # The corners of each panel are counterclockwise when seen from outside, as for circular members.
     x, y, z = [], [], []
 
     for i in range(len(new_stations) - 1):
@@ -758,44 +758,42 @@ def meshRectangularMemberForGDF(stations, widths, heights, rA, rB, dz_max=0, dw_
         y_divisions_h2 = np.linspace(-h2 / 2, h2 / 2, nh + 1)
 
         for iw in range(nw):
-            for ih in range(nh):
-                X = [x_divisions_w1[iw], x_divisions_w1[iw + 1], x_divisions_w2[iw + 1], x_divisions_w2[iw]]
-                Y = [-h1 / 2, -h1 / 2, -h2 / 2, -h2 / 2]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                x.extend(nodes[0])
-                y.extend(nodes[1])
-                z.extend(nodes[2])
+            X = [x_divisions_w1[iw], x_divisions_w1[iw + 1], x_divisions_w2[iw + 1], x_divisions_w2[iw]]
+            Y = [-h1 / 2, -h1 / 2, -h2 / 2, -h2 / 2]
+            Z = [z1, z1, z2, z2]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            x.extend(nodes[0])
+            y.extend(nodes[1])
+            z.extend(nodes[2])
 
-                X = [x_divisions_w1[iw], x_divisions_w1[iw + 1], x_divisions_w2[iw + 1], x_divisions_w2[iw]]
-                Y = [h1 / 2, h1 / 2, h2 / 2, h2 / 2]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                x.extend(nodes[0])
-                y.extend(nodes[1])
-                z.extend(nodes[2])
+            X = [x_divisions_w2[iw], x_divisions_w2[iw + 1], x_divisions_w1[iw + 1], x_divisions_w1[iw]]
+            Y = [h2 / 2, h2 / 2, h1 / 2, h1 / 2]
+            Z = [z2, z2, z1, z1]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            x.extend(nodes[0])
+            y.extend(nodes[1])
+            z.extend(nodes[2])
 
-        for iw in range(nw):
-            for ih in range(nh):
-                X = [-w1 / 2, -w1 / 2, -w2 / 2, -w2 / 2]
-                Y = [y_divisions_h1[ih], y_divisions_h1[ih + 1], y_divisions_h2[ih + 1], y_divisions_h2[ih]]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                x.extend(nodes[0])
-                y.extend(nodes[1])
-                z.extend(nodes[2])
+        for ih in range(nh):
+            X = [-w2 / 2, -w2 / 2, -w1 / 2, -w1 / 2]
+            Y = [y_divisions_h2[ih], y_divisions_h2[ih + 1], y_divisions_h1[ih + 1], y_divisions_h1[ih]]
+            Z = [z2, z2, z1, z1]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            x.extend(nodes[0])
+            y.extend(nodes[1])
+            z.extend(nodes[2])
 
-                X = [w1 / 2, w1 / 2, w2 / 2, w2 / 2]
-                Y = [y_divisions_h1[ih], y_divisions_h1[ih + 1], y_divisions_h2[ih + 1], y_divisions_h2[ih]]
-                Z = [z1, z1, z2, z2]
-                nodes0 = np.array([X, Y, Z])
-                nodes = np.matmul(R, nodes0) + rA[:, None]
-                x.extend(nodes[0])
-                y.extend(nodes[1])
-                z.extend(nodes[2])
+            X = [w1 / 2, w1 / 2, w2 / 2, w2 / 2]
+            Y = [y_divisions_h1[ih], y_divisions_h1[ih + 1], y_divisions_h2[ih + 1], y_divisions_h2[ih]]
+            Z = [z1, z1, z2, z2]
+            nodes0 = np.array([X, Y, Z])
+            nodes = np.matmul(R, nodes0) + rA[:, None]
+            x.extend(nodes[0])
+            y.extend(nodes[1])
+            z.extend(nodes[2])
 
     wA = new_widths[0]
     hA = new_heights[0]
@@ -813,7 +811,7 @@ def meshRectangularMemberForGDF(stations, widths, heights, rA, rB, dz_max=0, dw_
         for iw in range(nwA):
             for ih in range(nhA):
                 X = [x_divisions_wA[iw], x_divisions_wA[iw + 1], x_divisions_wA[iw + 1], x_divisions_wA[iw]]
-                Y = [y_divisions_hA[ih], y_divisions_hA[ih], y_divisions_hA[ih + 1], y_divisions_hA[ih + 1]]
+                Y = [y_divisions_hA[ih + 1], y_divisions_hA[ih + 1], y_divisions_hA[ih], y_divisions_hA[ih]]
                 Z = [zA, zA, zA, zA]
                 nodes0 = np.array([X, Y, Z])
                 nodes = np.matmul(R, nodes0) + rA[:, None]
@@ -840,9 +838,7 @@ def meshRectangularMemberForGDF(stations, widths, heights, rA, rB, dz_max=0, dw_
 
     vertices = np.array([x, y, z])
 
-    vertices2 = np.matmul(R, vertices) + rA[:, None]
-
-    return vertices2.T
+    return vertices.T   # the nodes are already in global coordinates
 
 def writeMeshToGDF(vertices, filename="platform.gdf", aboveWater=True):
 
