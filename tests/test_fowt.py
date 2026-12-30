@@ -147,6 +147,19 @@ def test_hydroExcitation(index_and_fowt, flagSaveValues=False):
             pickle.dump(output_true_values, f)
 
 
+def test_hydroExcitation_density():
+    '''The excitation from strip theory is proportional to the density of the water'''
+    case = {'wave_heading': 30, 'wave_period': 10, 'wave_height': 2}
+    F = []
+    for rho in [1025.0, 1000.0]:
+        fowt = create_fowt(list_files[0])
+        fowt.rho_water = rho
+        fowt.calcHydroConstants()
+        fowt.calcHydroExcitation(dict(case), memberList=fowt.memberList)
+        F.append(fowt.F_hydro_iner/rho)
+    assert_allclose(F[0], F[1], rtol=1e-8, atol=1e-8)
+
+
 def test_rotorExcitation_headings():
     '''Each wave heading gives the same load on a submerged rotor as when it is the only one'''
     fowt = create_fowt(list_files[0])

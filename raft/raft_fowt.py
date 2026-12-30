@@ -1856,7 +1856,7 @@ class FOWT():
         for i,mem in enumerate(memberList):
             iFirst =  mem.nodeList[ 0].id      * mem.nodeList[0].nDOF
             iLast  = (mem.nodeList[-1].id + 1) * mem.nodeList[-1].nDOF
-            self.F_hydro_iner_fullDOF[:, iFirst:iLast, :] += mem.calcHydroExcitation(self.zeta, self.beta, self.w, self.depth, k=self.k)
+            self.F_hydro_iner_fullDOF[:, iFirst:iLast, :] += mem.calcHydroExcitation(self.zeta, self.beta, self.w, self.depth, k=self.k, rho=self.rho_water, g=self.g)
         
         # ----- inertial excitation on rotor(s) -----
         
