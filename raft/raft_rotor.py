@@ -312,12 +312,12 @@ class Rotor:
         
         else:  # if it's an atypical case with non-ordered airfoil thicknesses
             # do simple span-based interpolation
-            breakpoint()
-            self.Ca_interp    = np.interp(grid, station_position, station_Ca)
-            self.cl_interp    = np.interp(grid, station_position, station_cl)
-            self.cd_interp    = np.interp(grid, station_position, station_cd)
-            self.cm_interp    = np.interp(grid, station_position, station_cm)
-            self.cpmin_interp = np.interp(grid, station_position, station_cpmin)
+            self.r_thick_interp = np.interp(grid, station_position, station_thickness)
+            self.Ca_interp    = PchipInterpolator(station_position, station_Ca)(grid)
+            self.cl_interp    = PchipInterpolator(station_position, station_cl)(grid)
+            self.cd_interp    = PchipInterpolator(station_position, station_cd)(grid)
+            self.cm_interp    = PchipInterpolator(station_position, station_cm)(grid)
+            self.cpmin_interp = PchipInterpolator(station_position, station_cpmin)(grid)
         
         self.aoa = aoa
         
