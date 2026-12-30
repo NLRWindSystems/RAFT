@@ -170,6 +170,12 @@ def test_airfoils_thickness_order():
     f0 = rotor.calcAero({'wind_speed': 8, 'wind_heading': 0, 'turbulence': 0, 'turbine_status': 'operating', 'yaw_misalign': 0})[0]
     assert f0[0] > 0
 
+def test_blade_stations(index_and_rotor):
+    '''The blade elements cover the blade from the hub to the tip, also if the geometry table ends before the tip'''
+    _, rotor = index_and_rotor
+    assert_allclose(rotor.blade_r[0] - rotor.dr/2, rotor.Rhub)
+    assert_allclose(rotor.blade_r[-1] + rotor.dr/2, rotor.R_rot)
+
 
 '''
  To run as a script. Useful for debugging.

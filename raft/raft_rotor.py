@@ -324,10 +324,10 @@ class Rotor:
         # split out blade geometry info from table 
         geometry_table = np.array(turbine['blade'][ir]['geometry'])
         r_input           = geometry_table[:,0]
-        self.dr = (rtip - self.Rhub)/nr
+        self.dr = (self.R_rot - self.Rhub)/nr
         
         # radial locations of blade elements for BEM
-        self.blade_r      = np.linspace(self.Rhub, rtip, nr, endpoint=False) + self.dr/2  
+        self.blade_r      = np.linspace(self.Rhub, self.R_rot, nr, endpoint=False) + self.dr/2  # same grid, from hub to tip, as for the airfoils above
         
         self.blade_chord  = np.interp(self.blade_r, r_input, geometry_table[:,1])
         self.blade_theta  = np.interp(self.blade_r, r_input, geometry_table[:,2])
