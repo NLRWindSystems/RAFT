@@ -366,6 +366,10 @@ Platform
             
           - ...
 
+The first side length of a rectangular member is normal to the member's local direction p1, and the second one is normal to p2. Direction p1 lies in the vertical plane 
+through the member's axis, or along x for upright members, and p2 is horizontal (before any rotation by gamma). The first side of a horizontal member is therefore 
+horizontal: the pontoon above is 12.5 m wide and 7 m high. The first side of an upright member with zero heading is parallel to y.
+
 Mooring
 ^^^^^^^
 
