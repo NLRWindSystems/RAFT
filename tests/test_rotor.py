@@ -35,9 +35,11 @@ list_files = [os.path.join(current_dir, test_dir, file) for file in list_files]
 # Not explicitly inside the fixture below so that we can also run this file as a script
 # This code is a modified copy from parts of FOWT.__init__ and Model.__init__ 
 # We should probably have a function for doing that to avoid code repetition.
-def create_rotor(file):
+def create_rotor(file, change=None):
     with open(file) as f:
         design = yaml.load(f, Loader=yaml.FullLoader)
+    if change is not None:
+        change(design)
         
     nrotors = getFromDict(design['turbine'], 'nrotors', dtype=int, shape=0, default=1)
     if nrotors==1: design['turbine']['nrotors'] = 1
@@ -150,6 +152,30 @@ def test_calcAero(index_and_rotor, flagSaveValues=False):
                 with open(true_values_file, 'wb') as f:
                     pickle.dump(output_true_values, f)
     # Do something similar for turbine class
+
+def test_airfoils_thickness_order():
+    '''Airfoils whose thickness increases somewhere along the blade'''
+    def swap(design):
+        blade = design['turbine']['blade']
+        airfoils = (blade[0] if isinstance(blade, list) else blade)['airfoils']
+        airfoils[-3][1], airfoils[-2][1] = airfoils[-2][1], airfoils[-3][1]
+
+    rotor = create_rotor(list_files[0], swap)
+    reference = create_rotor(list_files[0])
+    assert rotor.cl_interp.shape == reference.cl_interp.shape
+    assert not np.all(np.diff(rotor.r_thick_interp) <= 0)
+    assert np.all(np.isfinite(rotor.cl_interp)) and np.all(np.isfinite(rotor.cd_interp))
+    assert_allclose(rotor.cl_interp[:8], reference.cl_interp[:8], atol=0.3)    # inner part of the blade
+    rotor.setPosition()
+    f0 = rotor.calcAero({'wind_speed': 8, 'wind_heading': 0, 'turbulence': 0, 'turbine_status': 'operating', 'yaw_misalign': 0})[0]
+    assert f0[0] > 0
+
+def test_blade_stations(index_and_rotor):
+    '''The blade elements cover the blade from the hub to the tip, also if the geometry table ends before the tip'''
+    _, rotor = index_and_rotor
+    assert_allclose(rotor.blade_r[0] - rotor.dr/2, rotor.Rhub)
+    assert_allclose(rotor.blade_r[-1] + rotor.dr/2, rotor.R_rot)
+
 
 '''
  To run as a script. Useful for debugging.

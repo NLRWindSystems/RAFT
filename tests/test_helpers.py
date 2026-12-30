@@ -222,3 +222,17 @@ if __name__ == "__main__":
 
 
     
+
+def test_getFromDict_index():
+    # The different ways to give coefficients of the two transverse directions of a member with 4 stations
+    get = lambda val, index, shape=4: getFromDict({'Cd': val}, 'Cd', shape=shape, default=0.6, index=index)
+    stations = [0.6, 0.7, 0.8, 0.9]
+    pairs = [[0.6, 1.6], [0.7, 1.7], [0.8, 1.8], [0.9, 1.9]]
+    for index in range(2):
+        assert_allclose(get(0.5, index), [0.5]*4)                                     # scalar
+        assert_allclose(get([0.5, 1.5], index), [[0.5]*4, [1.5]*4][index])            # one per direction
+        assert_allclose(get([0.5, 1.5], index, shape=2), [[0.5]*2, [1.5]*2][index])   # one per direction, two stations
+        assert_allclose(get(stations, index), stations)                               # one per station
+        assert_allclose(get(pairs, index), np.array(pairs)[:, index])                 # both
+        with pytest.raises(ValueError):
+            get([0.5, 0.6, 0.7], index)

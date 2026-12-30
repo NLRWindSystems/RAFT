@@ -1068,7 +1068,7 @@ platform:
     members:   # list all members here
         
       - name      :  main_column               # [-]    an identifier (no longer has to be number)       
-        type      :  2                         # [-]    (1=turbine, >1=substructure, for now)
+        type      :  rigid                      #[-]
         rA        :  [ 0, 0,  -20]             # [m]    end A coordinates
         rB        :  [ 0, 0,   10]             # [m]    and B coordinates
         shape     :  circ                      # [-]    circular or rectangular
@@ -1091,7 +1091,7 @@ platform:
       
       
       - name      :  offset_column             # [-]    an identifier (no longer has to be number)       
-        type      :  3                         # [-]    (1=turbine, >1=substructure, for now)
+        type      :  rigid                      #[-]
         rA        :  [ 28.86 , 0,  -20]        # [m]    end A coordinates
         rB        :  [ 28.86 , 0,   12]        # [m]    and B coordinates
         heading   :  [ 60, 180, 300]           # [deg]  heading rotation of column about z axis (for repeated members)
@@ -1118,7 +1118,7 @@ platform:
 
 
       - name      :  delta_upper_pontoon       # [-]    an identifier (no longer has to be number)       
-        type      :  5                         # [-]    (1=turbine, >1=substructure, for now)
+        type      :  rigid                      #[-]
         rA        :  [ 23.67 , 3,  10]         # [m]    end A coordinates
         rB        :  [ -9.2, 22,   10]         # [m]    and B coordinates
         heading   :  [ 60, 180, 300]
@@ -1137,7 +1137,7 @@ platform:
 
 
       - name      :  delta_lower_pontoon       # [-]    an identifier (no longer has to be number)       
-        type      :  6                         # [-]    (1=turbine, >1=substructure, for now)
+        type      :  rigid                      #[-]
         rA        :  [ 18.47 , 6,  -17]        # [m]    end A coordinates
         rB        :  [ -4 , 19,   -17]         # [m]    and B coordinates
         heading   :  [60, 180, 300]            # [deg]  heading rotation of column about z axis (for repeated members)
@@ -1156,7 +1156,7 @@ platform:
 
 
       - name      :  Y_upper_pontoon           # [-]    an identifier (no longer has to be number)       
-        type      :  7                         # [-]    (1=turbine, >1=substructure, for now)
+        type      :  rigid                      #[-]
         rA        :  [ 3.25 , 0,  10]          # [m]    end A coordinates
         rB        :  [ 22.86 , 0,   10]        # [m]    and B coordinates
         heading   :  [60, 180, 300]            # [deg]  heading rotation of column about z axis (for repeated members)
@@ -1175,7 +1175,7 @@ platform:
 
 
       - name      :  Y_lower_pontoon           # [-]    an identifier (no longer has to be number)       
-        type      :  8                         # [-]    (1=turbine, >1=substructure, for now)
+        type      :  rigid                      #[-]
         rA        :  [ 3.25 , 0,  -17]         # [m]    end A coordinates
         rB        :  [ 16.87 , 0,  -17]        # [m]    and B coordinates
         heading   :  [60, 180, 300]            # [deg]  heading rotation of column about z axis (for repeated members)
@@ -1194,7 +1194,7 @@ platform:
 
 
       - name      :  cross_brace               # [-]    an identifier (no longer has to be number)       
-        type      :  9                         # [-]    (1=turbine, >1=substructure, for now)
+        type      :  rigid                      #[-]
         rA        :  [ 3.25 , 0,  -16.2]       # [m]    end A coordinates
         rB        :  [ 22.86 , 0,   9.13]      # [m]    and B coordinates
         heading   :  [ 60, 180, 300]           # [deg]  heading rotation of column about z axis (for repeated members)
