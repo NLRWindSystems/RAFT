@@ -2301,7 +2301,7 @@ class FOWT():
         # Get motions of the PRP based on the motions of the rigidBodyNode
         Xi0_PRP = self.r6 - np.array([self.x_ref, self.y_ref,0,0,0,0])  # FOWT's mean offset vector [m, rad]
         
-        Xi_rigidBodyNode  = self.Xi_fullDOF[:, self.rigidBodyNode.id:self.rigidBodyNode.id+6, :]        
+        Xi_rigidBodyNode  = self.Xi_fullDOF[:, self.rigidBodyNode.id*6:(self.rigidBodyNode.id+1)*6, :]        
         Xi_PRP  = np.zeros_like(Xi_rigidBodyNode)
         for ih in range(Xi_PRP.shape[0]):
             for iw in range(Xi_PRP.shape[2]):
