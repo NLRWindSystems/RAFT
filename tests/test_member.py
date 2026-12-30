@@ -622,6 +622,17 @@ def test_hydroConstants(index_and_member):
     assert_allclose(A_hydro, desired_Ahydro[index], rtol=1e-05, atol=1e-7, verbose=True)
     assert_allclose(I_hydro, desired_Ihydro[index], rtol=1e-05, atol=1e-7, verbose=True)
 
+def test_axialDrag_rectangular():
+    '''Drag of the current along a horizontal rectangular member, which acts on its four sides'''
+    member = create_member(list_files[7])
+    assert member.shape == 'rectangular'
+    member.Cd_q[:] = 0.1
+    member.Cd_End[:] = 0.0
+    side_a, side_b, length, speed = 9.85, 6.0, 35.0, 2.0
+    D = member.calcCurrentLoads(200, speed=speed, heading=0, shearExp_water=0, rho=1025, g=9.81, r_ref=np.zeros(3))
+    assert_allclose(D[0], 0.5*1025*0.1*2*(side_a + side_b)*length*speed**2, rtol=1e-6)
+
+
 def test_StiffnessMatrix_FE(index_and_member):
     index, member = index_and_member
     Kf = member.computeStiffnessMatrix_FE()
