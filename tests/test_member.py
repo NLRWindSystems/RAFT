@@ -6,7 +6,7 @@ from numpy.testing import assert_allclose
 import yaml
 import raft
 from raft.raft_member import Member
-from raft.helpers import getFromDict
+from raft.helpers import getFromDict, waveNumber
 import os
 import matplotlib.pyplot as plt
 
@@ -628,6 +628,35 @@ def test_StiffnessMatrix_FE(index_and_member):
     assert_allclose(Kf, desired_stiffnessMatrix_FE[index], rtol=1e-05, atol=1e-7, verbose=True)
 
     
+
+
+def submerged_cylinder(rA, rB, Ca):
+    member = Member(dict(name='cylinder', type='rigid', rA=rA, rB=rB, shape='circ', gamma=0., potMod=False, MCF=False, dlsMax=0.5, stations=[0, 1], d=2.0, t=0.05,
+                         Cd=0., Ca=Ca, CdEnd=0., CaEnd=Ca, rho_shell=7850.), 2)
+    member.setPosition()
+    member.calcHydroConstants(rho=1025, g=9.81)
+    return member
+
+def test_QTF_position():
+    """Moving a fixed member along the waves only changes the phase of the difference-frequency forces, by the difference of the wave numbers"""
+    w, depth, shift = np.array([0.5, 0.8]), 25., 40.
+    k = np.array([waveNumber(x, depth) for x in w])
+    F = []
+    for x in (0., shift):
+        member = submerged_cylinder([x, 0, -20.], [x + 3, 0, -12.], 0.8)
+        F.append(member.calcQTF_slenderBody(np.zeros((6, 2), dtype=complex), 0., w, k, depth, rho=1025, g=9.81)[0, 1, :3])
+    assert_allclose(F[1], F[0]*np.exp(-1j*(k[0] - k[1])*shift), atol=1e-6*np.abs(F[0]).max())
+
+@pytest.mark.parametrize('axis', [[1., 0, 0], [0, 1., 0], [0, 0, 1.]])
+def test_QTF_mean_force_without_added_mass(axis):
+    """Without added mass, the mean force on a small fixed member is the displaced mass times the mean convective acceleration of the waves, for any direction of its axis"""
+    w, depth, z = np.array([0.5, 0.8]), 300., -15.
+    k = np.array([waveNumber(x, depth) for x in w])
+    center, axis = np.array([0, 0, z]), np.array(axis)
+    member = submerged_cylinder(list(center - axis), list(center + axis), 0.)
+    F = member.calcQTF_slenderBody(np.zeros((6, 2), dtype=complex), 0., w, k, depth, rho=1025, g=9.81)[1, 1, :3]
+    expected = 1025*np.pi*2.0*k[1]*w[1]**2*np.exp(2*k[1]*z)
+    assert_allclose(F, [0, 0, expected], rtol=5e-3, atol=1e-6*expected)
 
 
 '''
