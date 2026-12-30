@@ -147,6 +147,22 @@ def test_hydroExcitation(index_and_fowt, flagSaveValues=False):
             pickle.dump(output_true_values, f)
 
 
+def test_rotorExcitation_headings():
+    '''Each wave heading gives the same load on a submerged rotor as when it is the only one'''
+    fowt = create_fowt(list_files[0])
+    fowt.calcHydroConstants()
+    rot = fowt.rotorList[0]
+    rot.r3[2] = -30.0    # there is no design with a submerged rotor among the test data
+    rot.I_hydro = 1e6*np.eye(6)
+    case = lambda heading: {'wave_heading': heading, 'wave_period': 10, 'wave_height': 2}
+    fowt.calcHydroExcitation(case([0, 60]), memberList=[])
+    both = fowt.F_hydro_iner.copy()
+    for ih, heading in enumerate([0, 60]):
+        fowt.calcHydroExcitation(case(heading), memberList=[])
+        assert np.max(np.abs(fowt.F_hydro_iner)) > 0
+        assert_allclose(both[ih], fowt.F_hydro_iner[0], rtol=1e-8, atol=1e-8)
+
+
 def test_hydroLinearization(index_and_fowt, flagSaveValues=False):
     # Set flagSaveValues to true to replace the true values file with the values calculated below
     index, fowt = index_and_fowt
