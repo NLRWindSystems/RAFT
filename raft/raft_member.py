@@ -1624,10 +1624,12 @@ class Member:
                     f_nabla  += self.a_i[il]*p_nabla*self.q # due to body motions within the first-order wave field - pressure part
                     p_drop    = -2*0.25*0.5*rho*np.dot(np.matmul(self.p1Mat + self.p2Mat, u[:,i1, il]-nodeV[:, i1, il]), np.conj(np.matmul(Ca_p1*self.p1Mat + Ca_p2*self.p2Mat, u[:,i2, il]-nodeV[:, i2, il])))
                     f_conv   += self.a_i[il]*p_drop*self.q
+                    p_conv    = -2*0.25*0.5*rho*np.dot(u[:,i1, il], np.conj(u[:,i2, il])) # quadratic pressure of the incident waves. With it, the ends feel the axial part of the convective acceleration
+                    f_conv   += self.a_i[il]*p_conv*self.q
 
                     u1_aux    = np.matmul(Ca_p1*self.p1Mat + Ca_p2*self.p2Mat, u1_aux)
                     u2_aux    = np.matmul(Ca_p1*self.p1Mat + Ca_p2*self.p2Mat, u2_aux)
-                    f_transv  = 0.25*self.a_i[il]*rho*(np.conj(u1_aux)*nodeV_axial_rel[i2, il] + u2_aux*np.conj(nodeV_axial_rel[i1, il]))
+                    f_transv  = 0.25*self.a_i[il]*rho*(u1_aux*np.conj(nodeV_axial_rel[i2, il]) + np.conj(u2_aux)*nodeV_axial_rel[i1, il])
                     f_conv   += f_transv
 
                     F_2ndPot += translateForce3to6DOF(f_2ndPot, self.r[il,:])
