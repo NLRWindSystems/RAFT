@@ -510,9 +510,9 @@ def meshRectangularMember(stations, widths, heights, rA, rB, dz_max=0, dw_max=0,
     stations:  list 
         locations along member axis at which the cross section will be specified
     widths: list 
-        corresponding widths along member
+        corresponding widths along member (in the local x direction, p1)
     heights: list
-        corresponding heights along member
+        corresponding heights along member (in the local y direction, p2)
     rA, rB: list
         member end point coordinates
     dz_max: float
@@ -676,8 +676,8 @@ def meshRectangularMemberForGDF(stations, widths, heights, rA, rB, dz_max=0, dw_
     Parameters
     ----------
     stations: list of locations along member axis at which the cross section will be specified
-    widths: list of corresponding widths along member
-    heights: list of corresponding heights along member
+    widths: list of corresponding widths along member (in the local x direction, p1)
+    heights: list of corresponding heights along member (in the local y direction, p2)
     rA, rB: member end point coordinates
     dz_max: maximum panel height
     dw_max: maximum panel width

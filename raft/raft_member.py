@@ -106,7 +106,7 @@ class Member:
         elif shape[0].lower() == 'r':   # <<< this case not checked yet since update <<<
             self.shape = 'rectangular'
 
-            self.sl    = getFromDict(mi, 'd', shape=[n,2])           # array of side lengths of nodes along member [m]
+            self.sl    = getFromDict(mi, 'd', shape=[n,2])           # array of side lengths of nodes along member [m]: the first is normal to p1 (along p2), the second is normal to p2 (along p1)
 
         else:
             raise ValueError('The only allowable shape strings are circular and rectangular')
@@ -497,16 +497,16 @@ class Member:
                                                                                             
                         # MOMENT OF INERTIA
                         # MoI about each axis at the bottom end node of the solid outer truncated pyramid [kg-m^2]
-                        Ixx_end_outer, Iyy_end_outer, Izz_end_outer = RectangularFrustumMOI(slA[0], slA[1], slB[0], slB[1], l, rho_shell)
+                        Ixx_end_outer, Iyy_end_outer, Izz_end_outer = RectangularFrustumMOI(slA[1], slA[0], slB[1], slB[0], l, rho_shell)
                         # MoI about each axis at the bottom end node of the solid imaginary inner truncated pyramid [kg-m^2]
-                        Ixx_end_inner, Iyy_end_inner, Izz_end_inner = RectangularFrustumMOI(slAi[0], slAi[1], slBi[0], slBi[1], l, rho_shell)
+                        Ixx_end_inner, Iyy_end_inner, Izz_end_inner = RectangularFrustumMOI(slAi[1], slAi[0], slBi[1], slBi[0], l, rho_shell)
                         # MoI about each axis at the bottom end node of the shell using superposition [kg-m^2]
                         Ixx_end_shell = Ixx_end_outer - Ixx_end_inner
                         Iyy_end_shell = Iyy_end_outer - Iyy_end_inner
                         Izz_end_shell = Izz_end_outer - Izz_end_inner
 
                         # MoI about each axis at the bottom end node of the solid inner ballast truncated pyramid [kg-m^2]
-                        Ixx_end_fill, Iyy_end_fill, Izz_end_fill = RectangularFrustumMOI(slAi[0], slAi[1], slBi_fill[0], slBi_fill[1], l_fill, rho_fill)                        
+                        Ixx_end_fill, Iyy_end_fill, Izz_end_fill = RectangularFrustumMOI(slAi[1], slAi[0], slBi_fill[1], slBi_fill[0], l_fill, rho_fill)                        
                         
                         # total MoI of each axis at the center of gravity of the member using the parallel axis theorem [kg-m^2]
                         Ixx_end = Ixx_end_shell + Ixx_end_fill
@@ -623,7 +623,7 @@ class Member:
                             mass_node = v_fill_node*rho_fill
 
                             # MOMENT OF INERTIA
-                            Ixx_end, Iyy_end, Izz_end = RectangularFrustumMOI(slA_node[0], slA_node[1], slB_node[0], slB_node[1], l_fill_node, rho_fill)
+                            Ixx_end, Iyy_end, Izz_end = RectangularFrustumMOI(slA_node[1], slA_node[0], slB_node[1], slB_node[0], l_fill_node, rho_fill)
                             Ixx = Ixx_end - mass_node*hc_node**2
                             Iyy = Iyy_end - mass_node*hc_node**2
                             Izz = Izz_end       # the total MoI of the member about the z                        
@@ -767,8 +767,8 @@ class Member:
                 m_cap = v_cap*rho_cap    # assume it's made out of the same material as the shell for now (can add in cap density input later if needed)
                 hc_cap = ((hco*V_outer)-(hci*V_inner))/(V_outer-V_inner) if V_outer-V_inner!=0 else 0.0
 
-                Ixx_end_outer, Iyy_end_outer, Izz_end_outer = RectangularFrustumMOI(slA[0], slA[1], slB[0], slB[1], h, rho_cap)
-                Ixx_end_inner, Iyy_end_inner, Izz_end_inner = RectangularFrustumMOI(slAi[0], slAi[1], slBi[0], slBi[1], h, rho_cap)
+                Ixx_end_outer, Iyy_end_outer, Izz_end_outer = RectangularFrustumMOI(slA[1], slA[0], slB[1], slB[0], h, rho_cap)
+                Ixx_end_inner, Iyy_end_inner, Izz_end_inner = RectangularFrustumMOI(slAi[1], slAi[0], slBi[1], slBi[0], h, rho_cap)
                 Ixx_end = Ixx_end_outer-Ixx_end_inner
                 Iyy_end = Iyy_end_outer-Iyy_end_inner
                 Izz_end = Izz_end_outer-Izz_end_inner
@@ -907,8 +907,8 @@ class Member:
                     elif self.shape=='rectangular':
                         slWP = intrp(0, rA[2], rB[2], self.sl[i], self.sl[i-1])    # side lengths of member where its axis crosses the waterplane [m]
                         AWP = slWP[0]*slWP[1]                                      # waterplane area of rectangular member [m^2]
-                        IxWP = (1/12)*slWP[0]*slWP[1]**3                           # waterplane MoI [m^4] about the member's LOCAL x-axis, not the global x-axis
-                        IyWP = (1/12)*slWP[0]**3*slWP[1]                           # waterplane MoI [m^4] about the member's LOCAL y-axis, not the global y-axis
+                        IxWP = (1/12)*slWP[0]**3*slWP[1]                           # waterplane MoI [m^4] about the member's LOCAL x-axis, not the global x-axis
+                        IyWP = (1/12)*slWP[0]*slWP[1]**3                           # waterplane MoI [m^4] about the member's LOCAL y-axis, not the global y-axis
                         I = np.diag([IxWP, IyWP, 0])                               # area moment of inertia tensor
                         T = self.R.T                                               # the transformation matrix to unrotate the member's local axes
                         I_rot = np.matmul(T.T, np.matmul(I,T))                     # area moment of inertia tensor where MoI axes are now in the same direction as RP
@@ -1121,8 +1121,8 @@ class Member:
                                 M    = -rho*g*pi*( dWP**2/32*(2.0 + tanPhi**2) + 0.5*(rA[2]/cosPhi)**2)*sinPhi  # moment about axis of incline
                             else:
                                 AWP = slWP[0]*slWP[1]
-                                IxWP = (1/12)*slWP[0]*slWP[1]**3
-                                IyWP = (1/12)*slWP[0]**3*slWP[1]
+                                IxWP = (1/12)*slWP[0]**3*slWP[1]
+                                IyWP = (1/12)*slWP[0]*slWP[1]**3
                                 I = np.diag([IxWP, IyWP, 0])
                                 T = self.R.T
                                 I_rot = np.matmul(T.T, np.matmul(I,T))
@@ -1342,8 +1342,8 @@ class Member:
                                                - (self.ds[il]-self.drs[il])**3 )  
                         a_i = np.pi*self.ds[il] * self.drs[il]   
                     else:
-                        v_i = np.pi/12.0 * (  (np.mean(self.ds[il]+self.drs[il]))**3 
-                                            - (np.mean(self.ds[il]-self.drs[il]))**3 )    # so far just using sphere eqn and taking mean of side lengths as d
+                        v_i = np.pi/12.0 * abs(  (np.mean(self.ds[il]+self.drs[il]))**3 
+                                               - (np.mean(self.ds[il]-self.drs[il]))**3 )    # so far just using sphere eqn and taking mean of side lengths as d
                         a_i = (  (self.ds[il,0]+self.drs[il,0])*(self.ds[il,1]+self.drs[il,1]) 
                                - (self.ds[il,0]-self.drs[il,0])*(self.ds[il,1]-self.drs[il,1]))
                         # >>> should support different coefficients or reference volumes for rectangular cross sections <<<
@@ -1432,8 +1432,8 @@ class Member:
                         v_i = np.pi/12.0 * abs(  (self.ds[il]+self.drs[il])**3 
                                                - (self.ds[il]-self.drs[il])**3 )  
                     else:
-                        v_i = np.pi/12.0 * (  (np.mean(self.ds[il]+self.drs[il]))**3 
-                                            - (np.mean(self.ds[il]-self.drs[il]))**3 )    # so far just using sphere eqn and taking mean of side lengths as d
+                        v_i = np.pi/12.0 * abs(  (np.mean(self.ds[il]+self.drs[il]))**3 
+                                               - (np.mean(self.ds[il]-self.drs[il]))**3 )    # so far just using sphere eqn and taking mean of side lengths as d
                         # >>> should support different coefficients or reference volumes for rectangular cross sections <<<
 
                     
@@ -1613,7 +1613,7 @@ class Member:
                         v_i = np.pi/12.0 * abs((self.ds[il]+self.drs[il])**3 - (self.ds[il]-self.drs[il])**3)  # volume assigned to this end surface
                         a_i = np.pi*self.ds[il] * self.drs[il]   # signed end area (positive facing down) = mean diameter of strip * radius change of strip
                     else:
-                        v_i = np.pi/12.0 * ((np.mean(self.ds[il]+self.drs[il]))**3 - (np.mean(self.ds[il]-self.drs[il]))**3)    # so far just using sphere eqn and taking mean of side lengths as d
+                        v_i = np.pi/12.0 * abs((np.mean(self.ds[il]+self.drs[il]))**3 - (np.mean(self.ds[il]-self.drs[il]))**3)    # so far just using sphere eqn and taking mean of side lengths as d
                         a_i = (self.ds[il,0]+self.drs[il,0])*(self.ds[il,1]+self.drs[il,1]) - (self.ds[il,0]-self.drs[il,0])*(self.ds[il,1]-self.drs[il,1])
                     
                     f_2ndPot += self.a_i[il]*p_2nd*self.q # 2nd order pressure
@@ -1864,7 +1864,7 @@ class Member:
                 # ----- compute side effects ------------------------
 
                 # member acting area assigned to this node in each direction
-                a_i_q  = np.pi*self.ds[il]*self.dls[il]  if circ else  2*(self.ds[il,0]+self.ds[il,0])*self.dls[il]
+                a_i_q  = np.pi*self.ds[il]*self.dls[il]  if circ else  2*(self.ds[il,0]+self.ds[il,1])*self.dls[il]
                 a_i_p1 =       self.ds[il]*self.dls[il]  if circ else             self.ds[il,0]      *self.dls[il]
                 a_i_p2 =       self.ds[il]*self.dls[il]  if circ else             self.ds[il,1]      *self.dls[il]
 
@@ -2067,7 +2067,7 @@ class Member:
                 # ----- compute side effects ------------------------
 
                 # member acting area assigned to this node in each direction
-                a_i_q  = np.pi*self.ds[il]*self.dls[il]  if circ else  2*(self.ds[il,0]+self.ds[il,0])*self.dls[il]
+                a_i_q  = np.pi*self.ds[il]*self.dls[il]  if circ else  2*(self.ds[il,0]+self.ds[il,1])*self.dls[il]
                 a_i_p1 =       self.ds[il]*self.dls[il]  if circ else             self.ds[il,0]       *self.dls[il]
                 a_i_p2 =       self.ds[il]*self.dls[il]  if circ else             self.ds[il,1]       *self.dls[il]
 
